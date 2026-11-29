@@ -15,6 +15,7 @@
 #include "psx_memory.h"
 #include "psyq/libgte.h"
 #include <psx/gtereg.h>
+#include "world_map_gamestate.h"
 #include "world_map_helper_747dc.h"
 #include "world_map_terrain_normal.h"
 #include "world_map_terrain_sampler.h"
@@ -198,7 +199,7 @@ static void wm_747dc_apply_mode(s16 mode)
 
         memcpy(rotation, PSX_ADDR(WM_747DC_BASE_MATRIX), sizeof(*rotation));
 #if !defined(WM_747DC_MUTANT_SKIP_MODE2_ROTATION)
-        (void)RotMatrixY((int)wm_747dc_lhu(WM_747DC_MODE2_ANGLE), rotation);
+        (void)RotMatrixY((int)wm_gs_lhu(WM_747DC_MODE2_ANGLE), rotation);
         (void)MulMatrix(basis, rotation);
 #endif
         scale->vx = 0x1800;

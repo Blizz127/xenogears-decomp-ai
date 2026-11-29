@@ -6,7 +6,9 @@
  * addresses in emulated PSX RAM, but everything else in the port (FieldMain,
  * save/load, checkpoints) uses the host g_GameState blob (data_game_state.c).
  * Storing through wm_gs_sh keeps both copies equal, and wm_gs_lhu reads the
- * host copy, which is the authoritative one.  Outside the g_GameState range
+ * host copy, which is the authoritative one.  The saved world heading at
+ * 0x8006EE66 (g_GameState+0x1832) is in that span: field script
+ * func_80087B5C copies it from the host blob.  Outside the g_GameState range
  * both fall back to plain guest RAM.
  *
  * g_GameState is a weak reference so standalone tests that link a world-map

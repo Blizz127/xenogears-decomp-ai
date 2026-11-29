@@ -7,6 +7,7 @@
 
 #include "common.h"
 #include "psx_memory.h"
+#include "world_map_gamestate.h"
 #include "world_map_helper_73448.h"
 #include "world_map_helper_8dff4.h"
 
@@ -39,7 +40,7 @@ void wm_80073448(s32 world_index)
         p48_sh(WM_FLAGS_EE68, (u16)(flags & 0xDFFFu)); /* 0x80073468, stored in the jal delay slot 0x80073478 */
 #endif
         wm_8008DFF4(WM_POS_X);            /* 0x80073474 */
-        p48_sw(WM_STATE_C584, p48_lhu(WM_VALUE_EE66)); /* 0x80073480-88 */
+        p48_sw(WM_STATE_C584, wm_gs_lhu(WM_VALUE_EE66)); /* host g_GameState+0x1832 */
         return;
     }
 
