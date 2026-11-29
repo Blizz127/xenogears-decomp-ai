@@ -7,6 +7,7 @@
 
 #include "common.h"
 #include "psx_memory.h"
+#include "world_map_gamestate.h"
 #include "world_map_helper_74794.h"
 #include "world_map_helper_8e034.h"
 #include "world_map_vehicle_tail_90620.h"
@@ -33,11 +34,6 @@ static u32 vehicle_tail_lw(u32 address)
     u32 value;
     memcpy(&value, PSX_ADDR(address), sizeof(value));
     return value;
-}
-
-static void vehicle_tail_sh(u32 address, u16 value)
-{
-    memcpy(PSX_ADDR(address), &value, sizeof(value));
 }
 
 static void vehicle_tail_sw(u32 address, u32 value)
@@ -69,8 +65,8 @@ s32 wm_8008E76C_shared_tail(u32 slot)
     vehicle_tail_sw(context + 0x64u, z);
     vehicle_tail_sw(context + 0x10u, z);
     wm_8008E034(slot + 0x28u);
-    vehicle_tail_sh(WM_VEHICLE_HEAD_MIRROR,
-                    vehicle_tail_lhu(slot + 0x48u));
+    wm_gs_sh(WM_VEHICLE_HEAD_MIRROR,
+             vehicle_tail_lhu(slot + 0x48u)); /* guest + host g_GameState */
 
     state = vehicle_tail_lh(slot + 0x20u);
 #if defined(W34N123_MUTANT_M10_WRONG_PUBLISH_STATES)

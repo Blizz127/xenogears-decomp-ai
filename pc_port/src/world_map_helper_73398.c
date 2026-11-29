@@ -10,6 +10,7 @@
 
 #include "common.h"
 #include "psx_memory.h"
+#include "world_map_gamestate.h"
 #include "world_map_helper_73398.h"
 #include "world_map_helper_8dff4.h"
 
@@ -122,7 +123,12 @@ void wm_80073398(void)
 #endif
         wm_8008DFF4(WM_73398_POS_X);
 #endif
-        wm_73398_sw(WM_73398_STATE_ID,
-                    wm_73398_lhu(WM_73398_DFF_ID));
+        {
+            u16 heading = wm_gs_lhu(WM_73398_DFF_ID);
+#if defined(WM_73398_TEST_HOOKS)
+            wm_73398_test_event(WM_73398_TEST_READ, WM_73398_DFF_ID, heading);
+#endif
+            wm_73398_sw(WM_73398_STATE_ID, heading);
+        }
     }
 }

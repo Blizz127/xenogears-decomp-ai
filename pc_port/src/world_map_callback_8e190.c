@@ -13,6 +13,7 @@
 #include "psx_memory.h"
 #include "psyq/libgte.h"
 #include "world_map_callback_8e190.h"
+#include "world_map_gamestate.h"
 #include "world_map_helper_8dff4.h"
 #include "world_map_helper_8e034.h"
 #include "world_map_terrain_sampler.h"
@@ -269,7 +270,7 @@ s32 wm_8008E190(s32 slot_index)
     wm_8008DFF4(slot_addr + WM_E190_SLOT_X);
 
     return_state = 1;
-    heading = wm_e190_load_u16(WM_E190_HEADING);
+    heading = wm_gs_lhu(WM_E190_HEADING); /* host g_GameState is authoritative */
     wm_e190_store_u32(slot_addr + WM_E190_SLOT_CLEAR40, 0u);
     wm_e190_store_u32(slot_addr + WM_E190_SLOT_CLEAR3C, 0u);
     wm_e190_store_u32(slot_addr + WM_E190_SLOT_CLEAR38, 0u);
@@ -334,7 +335,7 @@ s32 wm_8008E190(s32 slot_index)
     heading = wm_e190_load_u16(slot_addr + WM_E190_SLOT_HEADING);
     tail_mode = wm_e190_u32_as_s32(
         wm_e190_load_u32(WM_E190_SHARED_TAIL_MODE));
-    wm_e190_store_u16(WM_E190_HEADING, heading);
+    wm_gs_sh(WM_E190_HEADING, heading); /* guest + host g_GameState */
 
     if (tail_mode == 3) {
         wm_e190_store_u16(slot_addr + WM_E190_SLOT_CONTROL, 40u);

@@ -1,7 +1,8 @@
 /* The world map's g_GameState fields have one value (world_map_gamestate.h):
- * the saved world position (func_8008E034 / func_8008DFF4) and the field
- * transition tuple written by the mode teardowns must reach the host
- * g_GameState that FieldMain and save/load read. */
+ * the saved world position (func_8008E034 / func_8008DFF4), the saved world
+ * heading at +0x1832 (wm_8008E190 / vehicle tail), and the field transition
+ * tuple written by the mode teardowns must reach the host g_GameState that
+ * FieldMain, func_80087B5C and save/load read. */
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -11,6 +12,13 @@
 #include "world_map_gamestate.h"
 #include "world_map_helper_8dff4.h"
 #include "world_map_helper_8e034.h"
+#include "world_map_vehicle_tail_90620.h"
+
+void wm_80074794(s32 tag, u32 pose_addr)
+{
+    (void)tag;
+    (void)pose_addr;
+}
 
 uint8_t g_PsxRam[PSX_RAM_SIZE];
 unsigned char g_GameState[0x4600];
@@ -44,6 +52,34 @@ int main(void)
     memcpy(out, PSX_ADDR(vec + 0x10u), sizeof(out));
     check(out[0] == 0x100000 && out[1] == -0x80000 && out[2] == 0x40000,
           "restore: world position read from host g_GameState");
+
+    /* Heading is the fourth halfword func_80087B5C copies from host +0x1832. */
+    wm_gs_sh(0x8006EE66u, 0x0E00u);
+    check(host16(0x1832) == 0x0E00 && guest16(0x8006EE66u) == 0x0E00,
+          "save: world heading reaches host g_GameState+0x1832");
+    memset(PSX_ADDR(0x8006EE66u), 0, 2);
+    { uint16_t v = 0x1C00; memcpy(g_GameState + 0x1832, &v, 2); }
+    check(wm_gs_lhu(0x8006EE66u) == 0x1C00,
+          "restore: world heading read from host g_GameState");
+
+    /* Vehicle tail publishes heading immediately after wm_8008E034. */
+    {
+        const uint32_t slot = 0x800A0100u;
+        const uint32_t ctx = 0x800A0200u;
+        uint32_t pos[3] = { 0x1234000u, 0u, 0x7FF000u };
+        uint16_t heading = 0x0A80u;
+        uint32_t ctx_ptr = ctx;
+        uint16_t state = 1u;
+        memcpy(PSX_ADDR(0x8009C620u), &ctx_ptr, 4);
+        memcpy(PSX_ADDR(slot + 0x28u), pos, sizeof(pos));
+        memcpy(PSX_ADDR(slot + 0x48u), &heading, 2);
+        memcpy(PSX_ADDR(slot + 0x20u), &state, 2);
+        memset(g_GameState + 0x1832, 0, 2);
+        memset(PSX_ADDR(0x8006EE66u), 0, 2);
+        wm_8008E76C_shared_tail(slot);
+        check(host16(0x1832) == 0x0A80 && guest16(0x8006EE66u) == 0x0A80,
+              "vehicle tail: heading reaches host g_GameState+0x1832");
+    }
 
     /* Mode teardown stores (e.g. mode 8/11: map 17, entrance 7). */
     wm_gs_sh(0x8006F94Eu, 17u);
