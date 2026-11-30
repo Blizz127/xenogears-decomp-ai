@@ -1,7 +1,7 @@
 /* The world map's g_GameState fields have one value (world_map_gamestate.h):
- * the saved world position (func_8008E034 / func_8008DFF4) and the field
- * transition tuple written by the mode teardowns must reach the host
- * g_GameState that FieldMain and save/load read. */
+ * the saved world position (func_8008E034 / func_8008DFF4), the field
+ * transition tuple, and control flags at +0x1834 (0x8006EE68) must reach
+ * the host g_GameState that FieldMain and save/load read. */
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -11,6 +11,8 @@
 #include "world_map_gamestate.h"
 #include "world_map_helper_8dff4.h"
 #include "world_map_helper_8e034.h"
+#include "world_map_helper_73448.h"
+#include "world_map_mode_selector_73300.h"
 
 uint8_t g_PsxRam[PSX_RAM_SIZE];
 unsigned char g_GameState[0x4600];
@@ -55,6 +57,34 @@ int main(void)
     wm_gs_sh(0x8009BD3Au, 0x1234u);
     check(guest16(0x8009BD3Au) == 0x1234 && wm_gs_lhu(0x8009BD3Au) == 0x1234,
           "non-g_GameState address stays guest-only");
+
+    /* Field script func_80087D80 writes host g_GameState+0x1834.  Guest RAM
+     * can still hold a leftover cold-default (0x4003 -> mode 7).  Mode
+     * select must follow the host copy (0x4001 -> mode 4). */
+    {
+        uint16_t leftover = 0x4003u;
+        uint16_t host_flags = 0x4001u;
+        uint32_t mode = 0xDEADBEEFu;
+        memcpy(PSX_ADDR(0x8006EE68u), &leftover, 2);
+        memcpy(g_GameState + 0x1834, &host_flags, 2);
+        memcpy(PSX_ADDR(0x8009BE10u), &mode, 4);
+        wm_80073300();
+        memcpy(&mode, PSX_ADDR(0x8009BE10u), 4);
+        check(mode == 4u,
+              "mode select: host g_GameState+0x1834 beats guest EE68 leftover");
+    }
+
+    /* Frame-driver exit ORs 0x2000 into EE68; 73448 must clear it on both
+     * copies so the next field-script read / save sees the cleared flag. */
+    {
+        uint16_t flags = 0x2FFFu;
+        memcpy(g_GameState + 0x1834, &flags, 2);
+        memcpy(PSX_ADDR(0x8006EE68u), &flags, 2);
+        wm_80073448(1);
+        check(host16(0x1834) == 0x0FFFu && guest16(0x8006EE68u) == 0x0FFFu,
+              "placement: 0x2000 clear reaches host g_GameState+0x1834");
+    }
+
     printf("world map g_GameState sync test: %s\n", fails ? "FAIL" : "PASS");
     return fails != 0;
 }

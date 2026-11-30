@@ -2,12 +2,13 @@
  *
  * Retail keeps g_GameState at 0x8006D634 and the world map reads and writes
  * its fields there (the field transition tuple 0x8006F94E.., the saved world
- * position 0x8006EE60..).  The port's world-map code addresses them as guest
- * addresses in emulated PSX RAM, but everything else in the port (FieldMain,
- * save/load, checkpoints) uses the host g_GameState blob (data_game_state.c).
- * Storing through wm_gs_sh keeps both copies equal, and wm_gs_lhu reads the
- * host copy, which is the authoritative one.  Outside the g_GameState range
- * both fall back to plain guest RAM.
+ * position 0x8006EE60.., control flags 0x8006EE68 / +0x1834).  The port's
+ * world-map code addresses them as guest addresses in emulated PSX RAM, but
+ * everything else in the port (FieldMain, save/load, checkpoints) uses the
+ * host g_GameState blob (data_game_state.c).  Storing through wm_gs_sh keeps
+ * both copies equal, and wm_gs_lhu reads the host copy, which is the
+ * authoritative one.  Outside the g_GameState range both fall back to plain
+ * guest RAM.
  *
  * g_GameState is a weak reference so standalone tests that link a world-map
  * TU without the port's data TUs still link (guest RAM only then). */

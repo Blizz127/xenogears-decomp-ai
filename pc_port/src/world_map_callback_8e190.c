@@ -12,6 +12,7 @@
 #include "common.h"
 #include "psx_memory.h"
 #include "psyq/libgte.h"
+#include "world_map_gamestate.h"
 #include "world_map_callback_8e190.h"
 #include "world_map_helper_8dff4.h"
 #include "world_map_helper_8e034.h"
@@ -281,7 +282,7 @@ s32 wm_8008E190(s32 slot_index)
     wm_e190_store_u32(slot_addr + WM_E190_SLOT_CLEAR6C, 0u);
     wm_e190_store_u16(slot_addr + WM_E190_SLOT_HEADING, heading);
 
-    variant = (u32)wm_e190_load_u16(WM_E190_VARIANT) & 0x1FFFu;
+    variant = (u32)wm_gs_lhu(WM_E190_VARIANT) & 0x1FFFu;
     switch (variant) {
     case 0u:
         return_state = 3;

@@ -7,6 +7,7 @@
 
 #include "common.h"
 #include "psx_memory.h"
+#include "world_map_gamestate.h"
 #include "world_map_helper_73448.h"
 #include "world_map_helper_8dff4.h"
 
@@ -21,7 +22,6 @@
 static u16 p48_lhu(u32 a) { u16 v; memcpy(&v, PSX_ADDR(a), 2); return v; }
 static s16 p48_lh(u32 a) { s16 v; memcpy(&v, PSX_ADDR(a), 2); return v; }
 static u32 p48_lw(u32 a) { u32 v; memcpy(&v, PSX_ADDR(a), 4); return v; }
-static void p48_sh(u32 a, u16 v) { memcpy(PSX_ADDR(a), &v, 2); }
 static void p48_sw(u32 a, u32 v) { memcpy(PSX_ADDR(a), &v, 4); }
 
 #if defined(WM_73448_MUTANT_M1)
@@ -32,11 +32,11 @@ static void p48_sw(u32 a, u32 v) { memcpy(PSX_ADDR(a), &v, 4); }
 
 void wm_80073448(s32 world_index)
 {
-    u16 flags = p48_lhu(WM_FLAGS_EE68);
+    u16 flags = wm_gs_lhu(WM_FLAGS_EE68);
 
     if ((flags & 0x2000u) != 0u) {        /* 0x80073460-64 */
 #if !defined(WM_73448_MUTANT_M5)
-        p48_sh(WM_FLAGS_EE68, (u16)(flags & 0xDFFFu)); /* 0x80073468, stored in the jal delay slot 0x80073478 */
+        wm_gs_sh(WM_FLAGS_EE68, (u16)(flags & 0xDFFFu)); /* 0x80073468, stored in the jal delay slot 0x80073478 */
 #endif
         wm_8008DFF4(WM_POS_X);            /* 0x80073474 */
         p48_sw(WM_STATE_C584, p48_lhu(WM_VALUE_EE66)); /* 0x80073480-88 */

@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "psx_memory.h"
+#include "world_map_gamestate.h"
 #include "world_map_mode_selector_73300.h"
 
 #define WM_73300_CONTROL UINT32_C(0x8006EE68)
@@ -14,13 +15,6 @@ static u8 wm_73300_lbu(u32 address)
     return *(u8*)PSX_ADDR(address);
 }
 
-static u16 wm_73300_lhu(u32 address)
-{
-    u16 value;
-    memcpy(&value, PSX_ADDR(address), sizeof(value));
-    return value;
-}
-
 static void wm_73300_sw(u32 address, u32 value)
 {
     memcpy(PSX_ADDR(address), &value, sizeof(value));
@@ -28,7 +22,9 @@ static void wm_73300_sw(u32 address, u32 value)
 
 void wm_80073300(void)
 {
-    u16 control = wm_73300_lhu(WM_73300_CONTROL);
+    /* Host g_GameState+0x1834 is authoritative: field scripts write it
+     * (func_80087D80) and save/load copy the host blob. */
+    u16 control = wm_gs_lhu(WM_73300_CONTROL);
     u32 mode;
 
     if ((control & UINT16_C(0x4000)) != 0u) {
