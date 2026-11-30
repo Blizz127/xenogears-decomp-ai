@@ -8,6 +8,7 @@
 #include "psx_memory.h"
 #include "psyq/libgte.h"
 #include "psyq/libgpu.h"
+#include "world_map_gamestate.h"
 #include "world_map_resume_initializers.h"
 #include "world_map_helper_c364.h"
 #include "world_map_helper_848b4.h"
@@ -92,7 +93,7 @@ s32 wm_8008E4F4(s32 index)
     memcpy(PSX_ADDR(model + 8u), pose, sizeof(pose));
     model = U32(0x8009C620u);
     U16(model) = U16(slot + 0x24u);
-    s32 result = (U16(0x8006EE68u) & 0x1FFFu) ? 1 : 3;
+    s32 result = (wm_gs_lhu(0x8006EE68u) & 0x1FFFu) ? 1 : 3;
     u32 mode = U32(0x8009BE10u);
     if (mode >= 1u && mode <= 3u) {
         s32 x = signed_word(U32(slot + 0x28u));

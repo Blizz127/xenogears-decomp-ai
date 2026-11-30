@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "psx_memory.h"
+#include "world_map_gamestate.h"
 #include "world_map_helper_75d4c.h"
 
 #define WM_75D4C_POOL_PTR       0x8009BE24u
@@ -16,13 +17,6 @@
 static u8 wm75_lbu(u32 address)
 {
     return *(const u8 *)PSX_ADDR(address);
-}
-
-static u16 wm75_lhu(u32 address)
-{
-    u16 value;
-    memcpy(&value, PSX_ADDR(address), sizeof(value));
-    return value;
 }
 
 static u32 wm75_lw(u32 address)
@@ -97,7 +91,7 @@ void wm_80075D4C(void)
     }
 
     {
-        u16 input_flags = wm75_lhu(WM_75D4C_INPUT_FLAGS);
+        u16 input_flags = wm_gs_lhu(WM_75D4C_INPUT_FLAGS);
 #if defined(W34N14_MUTANT_IGNORE_INPUT_FREEZE)
         input_flags = 0u;
 #endif

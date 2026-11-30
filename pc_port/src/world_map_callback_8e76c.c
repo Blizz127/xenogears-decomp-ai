@@ -14,6 +14,7 @@
 
 #include "common.h"
 #include "psx_memory.h"
+#include "world_map_gamestate.h"
 #include "world_map_callback_8e76c.h"
 #include "world_map_common_tail.h"
 #include "world_map_func_95414.h"
@@ -292,7 +293,7 @@ restored_main_dispatch:
     /* --- Legacy fallback for not-yet-restored states --- */
 legacy_fallback:
     {
-        u16 buttons = e76c_lhu(E76C_BUTTONS);
+        u16 buttons = wm_gs_lhu(E76C_BUTTONS);
         s0 = (u32)(buttons & 0x1FFF);
 
         /* Dispatch on s0 */

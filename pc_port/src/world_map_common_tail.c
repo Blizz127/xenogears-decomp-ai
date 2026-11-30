@@ -14,6 +14,7 @@
 
 #include "common.h"
 #include "psx_memory.h"
+#include "world_map_gamestate.h"
 #include "world_map_common_tail.h"
 
 #define WM_U8(a)  (*(u8*)PSX_ADDR(a))
@@ -1459,8 +1460,8 @@ void wm_80075228(void)
         addr -= 2;
     }
 
-    /* 0x80075244–0x80075248: load button state. */
-    buttons = WM_U16(WM_BUTTONS_ABS);
+    /* 0x80075244–0x80075248: load control flags (g_GameState+0x1834). */
+    buttons = wm_gs_lhu(WM_BUTTONS_ABS);
 
     /* 0x8007524C–0x80075254: D_8009D64C = 1. */
     WM_U32(WM_D_8009D64C_ABS) = 1;

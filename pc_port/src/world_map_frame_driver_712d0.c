@@ -9,6 +9,7 @@
 #include "common.h"
 #include "psx_memory.h"
 #include "system/controller.h"
+#include "world_map_gamestate.h"
 #include "world_map_frame_driver_712d0.h"
 #include "world_map_image_transfer_25044.h"
 #include "world_map_helper_96130.h"
@@ -309,7 +310,7 @@ void wm_712d0_run_menu_mode_lane(void)
 #if defined(W34N19_MUTANT_TRANSITION_WRONG_PAGE)
             u16 flags = fd_lhu(0x8007EE68u);
 #else
-            u16 flags = fd_lhu(D_8006EE68);
+            u16 flags = wm_gs_lhu(D_8006EE68);
 #endif
             fd_sw(D_8009D554, 0u);
             fd_sw(D_8009D7CC, 0u);
@@ -318,7 +319,7 @@ void wm_712d0_run_menu_mode_lane(void)
 #if defined(W34N19_MUTANT_TRANSITION_WRONG_PAGE)
             fd_sh(0x8007EE68u, flags);
 #else
-            fd_sh(D_8006EE68, flags);
+            wm_gs_sh(D_8006EE68, flags);
 #endif
         }
     }
